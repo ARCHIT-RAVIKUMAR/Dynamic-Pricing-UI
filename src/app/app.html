@@ -1,0 +1,31 @@
+<div class="page-wrapper">
+  <header class="page-header">
+    <div class="header-inner">
+      <h1 class="page-title">Pricing Management</h1>
+      <div class="header-actions">
+        @if (saveToast()) {
+          <span class="save-toast">Saved successfully</span>
+        }
+        @if (svc.hasDirty()) {
+          <button class="btn-save" (click)="save()">Save Changes</button>
+        } @else {
+          <button class="btn-save btn-save--disabled" disabled>All Saved</button>
+        }
+      </div>
+    </div>
+  </header>
+
+  <main class="page-main">
+    @if (svc.loading()) {
+      <div class="loading-state">Loading pricing data...</div>
+    } @else if (svc.error()) {
+      <div class="error-state">{{ svc.error() }}</div>
+    } @else {
+      <div class="sections-stack">
+        @for (section of svc.sections(); track section.key) {
+          <app-pricing-section [section]="section" />
+        }
+      </div>
+    }
+  </main>
+</div>

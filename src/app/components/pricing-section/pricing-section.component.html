@@ -1,0 +1,143 @@
+<div class="section-accordion">
+  <!-- Accordion Header -->
+  <div class="accordion-header" (click)="toggle()">
+    <span class="section-label">{{ section().label }}</span>
+    <button class="toggle-btn" [attr.aria-label]="expanded ? 'Collapse' : 'Expand'">
+      {{ expanded ? '−' : '+' }}
+    </button>
+  </div>
+
+  <!-- Accordion Body -->
+  @if (expanded) {
+    <div class="accordion-body">
+
+      <!-- Add Column Button -->
+      <div class="toolbar-row">
+        <button class="btn-add-col" (click)="addColumn()">+ Add Column</button>
+      </div>
+
+      <!-- Pricing Table -->
+      <div class="table-scroll">
+        <table class="pricing-table">
+          <thead>
+            <tr class="row-remove-btns">
+              <th class="col-label-header"></th>
+              @for (col of section().columns; track col.id; let ci = $index) {
+                <th class="col-remove-cell">
+                  @if (section().columns.length > 1) {
+                    <button class="col-remove-btn" (click)="removeColumn(ci)" title="Remove column">✕</button>
+                  }
+                </th>
+              }
+            </tr>
+
+            <tr class="row-headers">
+              @if (section().isFr) {
+                <th class="col-label-header">Size</th>
+              } @else {
+                <th class="col-label-header"></th>
+              }
+              @for (col of section().columns; track col.id; let ci = $index) {
+                <th class="col-qty-header">
+                  @if (isColEditing(ci)) {
+                    <input class="col-edit-input"
+                           [ngModel]="editingColValue()"
+                           (ngModelChange)="editingColValue.set($event)"
+                           (blur)="commitColEdit()"
+                           (keydown)="onColKey($event)"
+                           autofocus />
+                  } @else {
+                    <span class="col-qty-value" (dblclick)="startColEdit(ci, col.value)">
+                      {{ col.value }}
+                    </span>
+                  }
+                </th>
+              }
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (row of section().rows; track row.rowId) {
+              <tr class="price-row">
+                <td class="row-label-cell">{{ row.label }}</td>
+                @for (col of section().columns; track col.id; let ci = $index) {
+                  <td class="price-cell"
+                      [class.special-cell]="isSpecialCell(row.cells[ci])"
+                      (click)="startCellEdit(row.rowId, ci, row.cells[ci])">
+                    @if (isCellEditing(row.rowId, ci)) {
+                      <input class="cell-input"
+                             [ngModel]="editingCellValue()"
+                             (ngModelChange)="editingCellValue.set($event)"
+                             (blur)="commitCellEdit()"
+                             (keydown)="onCellKey($event)"
+                             autofocus />
+                    } @else {
+                      <span class="cell-value">{{ formatCell(row.cells[ci]) }}</span>
+                    }
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Discount Field -->
+      <div class="discount-row">
+        <label class="discount-label">Discount <span class="required">*</span></label>
+        @if (editingDiscount()) {
+          <input class="discount-input"
+                 type="number"
+                 step="0.01"
+                 [ngModel]="discountValue()"
+                 (ngModelChange)="discountValue.set(+$event)"
+                 (blur)="commitDiscount()"
+                 (keydown.enter)="commitDiscount()"
+                 autofocus />
+        } @else {
+          <input class="discount-input"
+                 type="text"
+                 [value]="section().discount"
+                 (focus)="startDiscountEdit()" readonly />
+        }
+      </div>
+
+      <!-- Additional Charge -->
+      @if (additionalCharge) {
+        <div class="additional-charge-block">
+          <div class="ac-section-header">ADDITIONAL CHARGE</div>
+          <div class="ac-items">
+            @for (entry of acEntries(); track entry[0]) {
+              @let key = entry[0]; @let val = entry[1];
+              @let info = acDisplay(key, val);
+              <div class="ac-item">
+                <div class="ac-item-name">{{ acLabel(key) }}</div>
+                @if (info.type === 'price') {
+                  <div class="ac-field-group">
+                    <label class="ac-field-label">Price <span class="required">*</span></label>
+                    <input class="ac-input" type="number" step="0.01"
+                           [value]="val.price"
+                           (change)="updateSimplePrice(key, 'price', $event)" />
+                  </div>
+                } @else if (info.type === 'percentage') {
+                  <div class="ac-field-group">
+                    <label class="ac-field-label">Percentage <span class="required">*</span></label>
+                    <input class="ac-input" type="number" step="1"
+                           [value]="val.percentage"
+                           (change)="updateSimplePrice(key, 'percentage', $event)" />
+                  </div>
+                } @else {
+                  <div class="ac-field-group">
+                    <label class="ac-field-label">Value</label>
+                    <span class="ac-complex-value">{{ info.display }}</span>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+    </div>
+  }
+</div>
